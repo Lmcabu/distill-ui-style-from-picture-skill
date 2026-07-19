@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alpenweg — Mountain Travel, Unhurried</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+       Distilled from: alpine meadow photograph
+       Mood: calm · organic · editorial · unhurried
+       Reference qualities → UI decisions:
+         muted warm-cool palette     → low-saturation green accent on warm canvas
+         4-plane atmospheric depth   → layered whitespace hierarchy, not z-axis chrome
+         soft bokeh / rolling hills  → gentle radius scale, diffuse shadows
+         open spatial density        → generous padding, few elements per section
+         still calm energy           → slow ease-out transitions, no bounce
+    ============================================================ */
+    :root {
+      /* Canvas & surfaces */
+      --color-canvas:           #f5f3ef;
+      --color-surface:          #faf9f6;
+      --color-surface-elevated: #ffffff;
+
+      /* Text */
+      --color-text-primary:     #2a2a24;
+      --color-text-secondary:   #6b6b5c;
+      --color-text-muted:       #9a9a8a;
+
+      /* Accent — muted forest green from the tree line */
+      --color-accent:           #4a6741;
+      --color-accent-hover:     #3a5433;
+      --color-accent-contrast:  #f5f3ef;
+
+      /* Atmospheric palette — for CSS landscape gradients */
+      --color-sky:              #c4cfd6;
+      --color-mountain:         #8fa3ae;
+      --color-forest:           #3a5940;
+      --color-meadow:           #6a8c4f;
+      --color-earth:            #7a6a58;
+      --color-stone:            #a09080;
+
+      /* Borders */
+      --color-border:           #e2ddd6;
+      --color-border-subtle:    #edeae4;
+
+      /* Spacing — generous, open */
+      --space-1:   4px;
+      --space-2:   8px;
+      --space-3:   12px;
+      --space-4:   16px;
+      --space-5:   24px;
+      --space-6:   32px;
+      --space-8:   48px;
+      --space-10:  64px;
+      --space-12:  96px;
+
+      /* Radius — soft, from rolling hills and bokeh quality */
+      --radius-sm:  4px;
+      --radius-md:  6px;
+      --radius-lg:  10px;
+      --radius-xl:  16px;
+
+      /* Shadows — warm-tinted, barely-there */
+      --shadow-soft:   0 2px 12px rgba(42, 32, 18, 0.06);
+      --shadow-raised: 0 6px 28px rgba(42, 32, 18, 0.10);
+      --shadow-focus:  0 0 0 3px rgba(74, 103, 65, 0.28);
+
+      /* Typography */
+      --font-display: 'Lora', Georgia, serif;
+      --font-body:    'Inter', system-ui, sans-serif;
+
+      /* Motion — slow and gentle, from the stillness of the scene */
+      --ease-out:       cubic-bezier(0.0, 0.0, 0.2, 1);
+      --ease-in-out:    cubic-bezier(0.4, 0.0, 0.2, 1);
+      --duration-fast:  180ms;
+      --duration-base:  320ms;
+      --duration-slow:  500ms;
+    }
+
+    /* ---- Reset ---- */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--color-canvas);
+      color: var(--color-text-primary);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    /* ---- Accessibility ---- */
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--shadow-focus);
+      border-radius: var(--radius-sm);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    .nav {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: 0;
+      z-index: 100;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: var(--space-6);
+      background-color: var(--color-canvas);
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--color-text-primary);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    .nav-links a:hover {
+      color: var(--color-text-primary);
+    }
+
+    .nav-links .nav-cta {
+      color: var(--color-accent);
+      font-weight: 500;
+    }
+
+    .nav-links .nav-cta:hover {
+      color: var(--color-accent-hover);
+    }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--space-2);
+      color: var(--color-text-primary);
+      border-radius: var(--radius-sm);
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    .hero {
+      padding-block-start: calc(64px + var(--space-12));
+      padding-block-end: var(--space-12);
+      padding-inline: var(--space-6);
+      max-width: 1200px;
+      margin-inline: auto;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-block-end: var(--space-5);
+    }
+
+    .hero-headline {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--color-text-primary);
+      max-width: 16ch;
+      margin-block-end: var(--space-6);
+    }
+
+    .hero-headline em {
+      font-style: italic;
+      color: var(--color-accent);
+    }
+
+    .hero-body {
+      font-size: 1.0625rem;
+      font-weight: 300;
+      color: var(--color-text-secondary);
+      line-height: 1.75;
+      max-width: 46ch;
+      margin-block-end: var(--space-8);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      background-color: var(--color-accent);
+      color: var(--color-accent-contrast);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      padding: 13px 26px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition:
+        background-color var(--duration-base) var(--ease-out),
+        box-shadow var(--duration-base) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-accent-hover);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      text-decoration: none;
+      padding: 0;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    .btn-ghost:hover {
+      color: var(--color-text-primary);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: var(--space-10);
+      margin-block-start: var(--space-12);
+      padding-block-start: var(--space-8);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--color-text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.6875rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       DIVIDER
+    ============================================================ */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--color-border);
+      margin-inline: var(--space-6);
+    }
+
+    /* ============================================================
+       CARDS SECTION
+    ============================================================ */
+    .section {
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-block: var(--space-12);
+      padding-inline: var(--space-6);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-block-end: var(--space-8);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.5vw, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      color: var(--color-text-primary);
+    }
+
+    .section-all-link {
+      font-size: 0.8125rem;
+      font-weight: 400;
+      color: var(--color-accent);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    .section-all-link:hover {
+      color: var(--color-accent-hover);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+    }
+
+    .card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow var(--duration-slow) var(--ease-out);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-raised);
+    }
+
+    /* Card landscape — CSS gradients derived from each region's palette character */
+    .card-landscape {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dolomites: warm stone + pale Alpine sky */
+    .card-landscape--dolomites {
+      background: linear-gradient(
+        to top,
+        #6b5a48 0%,
+        var(--color-earth) 20%,
+        var(--color-stone) 45%,
+        var(--color-mountain) 70%,
+        var(--color-sky) 100%
+      );
+    }
+
+    /* Allgäu: deep forest floor rising to open meadow sky */
+    .card-landscape--allgaeu {
+      background: linear-gradient(
+        to top,
+        #2e4834 0%,
+        var(--color-forest) 25%,
+        var(--color-meadow) 55%,
+        #a8c49a 80%,
+        #c8d8be 100%
+      );
+    }
+
+    /* Swiss Alps: muted high-altitude cool — grey-green to hazy pale */
+    .card-landscape--swiss {
+      background: linear-gradient(
+        to top,
+        #4f6058 0%,
+        #738a82 30%,
+        var(--color-mountain) 60%,
+        #c4d2d8 85%,
+        #dce8ec 100%
+      );
+    }
+
+    /* Subtle vignette at bottom of each landscape */
+    .card-landscape::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(30, 22, 12, 0.22) 0%,
+        transparent 45%
+      );
+    }
+
+    .card-country {
+      position: absolute;
+      bottom: var(--space-4);
+      left: var(--space-4);
+      z-index: 1;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .card-body {
+      padding: var(--space-5);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: var(--space-3);
+    }
+
+    .card-route-type {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--color-text-primary);
+    }
+
+    .card-description {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: var(--color-text-secondary);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding-block-start: var(--space-4);
+      margin-block-start: var(--space-2);
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .card-meta {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+    }
+
+    .card-link {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-accent);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    .card-link:hover {
+      color: var(--color-accent-hover);
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer-inner {
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-block: var(--space-10);
+      padding-inline: var(--space-6);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-8);
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      max-width: 260px;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      text-decoration: none;
+    }
+
+    .footer-tagline {
+      font-size: 0.8125rem;
+      font-weight: 300;
+      color: var(--color-text-muted);
+      line-height: 1.6;
+    }
+
+    .footer-nav {
+      display: flex;
+      gap: var(--space-10);
+      flex-wrap: wrap;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .footer-col-label {
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-block-end: var(--space-1);
+    }
+
+    .footer-col a {
+      font-size: 0.875rem;
+      font-weight: 300;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    .footer-col a:hover {
+      color: var(--color-text-primary);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .footer-bottom-inner {
+      max-width: 1200px;
+      margin-inline: auto;
+      padding-block: var(--space-4);
+      padding-inline: var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    .footer-legal {
+      display: flex;
+      gap: var(--space-5);
+    }
+
+    .footer-legal a {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: color var(--duration-base) var(--ease-out);
+    }
+
+    .footer-legal a:hover {
+      color: var(--color-text-secondary);
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 900px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .hero-stats {
+        gap: var(--space-8);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav {
+        padding-inline: var(--space-4);
+      }
+
+      /* Mobile nav drawer */
+      .nav-links {
+        display: none;
+        position: fixed;
+        inset-block-start: 64px;
+        inset-inline: 0;
+        background-color: var(--color-canvas);
+        border-bottom: 1px solid var(--color-border);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: var(--space-5) var(--space-4);
+        gap: var(--space-5);
+      }
+
+      .nav-links.is-open {
+        display: flex;
+      }
+
+      .nav-links a {
+        font-size: 0.9375rem;
+        letter-spacing: 0.03em;
+      }
+
+      .nav-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .hero {
+        padding-block-start: calc(64px + var(--space-8));
+        padding-block-end: var(--space-8);
+        padding-inline: var(--space-4);
+      }
+
+      .hero-stats {
+        gap: var(--space-6);
+        flex-wrap: wrap;
+        margin-block-start: var(--space-8);
+        padding-block-start: var(--space-6);
+      }
+
+      .section {
+        padding-block: var(--space-8);
+        padding-inline: var(--space-4);
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-2);
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-4);
+      }
+
+      .divider {
+        margin-inline: var(--space-4);
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        padding-inline: var(--space-4);
+        padding-block: var(--space-8);
+      }
+
+      .footer-nav {
+        gap: var(--space-6);
+      }
+
+      .footer-bottom-inner {
+        padding-inline: var(--space-4);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION
+  ============================================================ -->
+  <header>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="/" class="nav-logo">Alpenweg</a>
+
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="#">Routes</a></li>
+        <li><a href="#">Regions</a></li>
+        <li><a href="#">Stories</a></li>
+        <li><a href="#" class="nav-cta">Plan a trip</a></li>
+      </ul>
+
+      <button
+        class="nav-toggle"
+        id="nav-toggle"
+        aria-controls="nav-links"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="5.5" x2="17" y2="5.5"/>
+          <line x1="3" y1="10" x2="17" y2="10"/>
+          <line x1="3" y1="14.5" x2="17" y2="14.5"/>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+         HERO
+    ============================================================ -->
+    <section class="hero" aria-labelledby="hero-headline">
+      <p class="hero-eyebrow">Mountain travel, rediscovered</p>
+
+      <h1 class="hero-headline" id="hero-headline">
+        Slow paths through <em>high places</em>
+      </h1>
+
+      <p class="hero-body">
+        Carefully chosen multi-day routes through alpine Europe.
+        No crowds, no rush — just wind through grass and boots on stone.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#routes" class="btn-primary">
+          Explore routes
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 7h9M8.5 4.5l3 2.5-3 2.5"/>
+          </svg>
+        </a>
+        <a href="#" class="btn-ghost">
+          How it works
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 6h8M7 3.5l3 2.5-3 2.5"/>
+          </svg>
+        </a>
+      </div>
+
+      <dl class="hero-stats" aria-label="Route statistics">
+        <div class="stat">
+          <dt class="stat-label">Routes</dt>
+          <dd class="stat-value">214</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label">Countries</dt>
+          <dd class="stat-value">18</dd>
+        </div>
+        <div class="stat">
+          <dt class="stat-label">Avg. duration</dt>
+          <dd class="stat-value">4–14d</dd>
+        </div>
+      </dl>
+    </section>
+
+    <hr class="divider" aria-hidden="true">
+
+    <!-- ============================================================
+         CARDS
+    ============================================================ -->
+    <section class="section" id="routes" aria-labelledby="section-title">
+      <div class="section-header">
+        <h2 class="section-title" id="section-title">Where to next</h2>
+        <a href="#" class="section-all-link">All regions →</a>
+      </div>
+
+      <div class="card-grid">
+
+        <article class="card">
+          <div class="card-landscape card-landscape--dolomites" role="img" aria-label="Dolomites — warm stone peaks and alpine sky">
+            <span class="card-country">Italy</span>
+          </div>
+          <div class="card-body">
+            <p class="card-route-type">Alta Via</p>
+            <h3 class="card-title">Dolomites High Route</h3>
+            <p class="card-description">
+              Limestone towers rise above meadows carpeted in gentian.
+              A classic traverse linking rifugios through the most dramatic
+              scenery in the Alps.
+            </p>
+            <div class="card-footer">
+              <p class="card-meta">10–12 days<br>Moderate – Demanding</p>
+              <a href="#" class="card-link">View routes →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-landscape card-landscape--allgaeu" role="img" aria-label="Allgäu — green meadows and deep forest">
+            <span class="card-country">Germany</span>
+          </div>
+          <div class="card-body">
+            <p class="card-route-type">Allgäu Alps</p>
+            <h3 class="card-title">Grüntensee Traverse</h3>
+            <p class="card-description">
+              Rolling pastures, wooden farmhouses, the smell of cut hay
+              in the afternoon. A gentler alpine journey for those who
+              prefer depth over altitude.
+            </p>
+            <div class="card-footer">
+              <p class="card-meta">5–7 days<br>Easy – Moderate</p>
+              <a href="#" class="card-link">View routes →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-landscape card-landscape--swiss" role="img" aria-label="Swiss Alps — cool high-altitude grey and hazy sky">
+            <span class="card-country">Switzerland</span>
+          </div>
+          <div class="card-body">
+            <p class="card-route-type">Swiss Alps</p>
+            <h3 class="card-title">Berner Oberland Loop</h3>
+            <p class="card-description">
+              The Eiger, Mönch, and Jungfrau in a long arc of glaciers
+              and moraines. One of Europe's great mountain walks,
+              rarely completed in full.
+            </p>
+            <div class="card-footer">
+              <p class="card-meta">8–10 days<br>Demanding</p>
+              <a href="#" class="card-link">View routes →</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <hr class="divider" aria-hidden="true">
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="/" class="footer-logo">Alpenweg</a>
+        <p class="footer-tagline">
+          Carefully chosen routes through the mountains of Europe.
+          No algorithms, no advertisements.
+        </p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Footer links">
+        <div class="footer-col">
+          <p class="footer-col-label">Explore</p>
+          <a href="#">All routes</a>
+          <a href="#">By region</a>
+          <a href="#">By difficulty</a>
+          <a href="#">Multi-day only</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-label">Plan</p>
+          <a href="#">Route planner</a>
+          <a href="#">Gear guides</a>
+          <a href="#">Best season</a>
+          <a href="#">Hut booking</a>
+        </div>
+        <div class="footer-col">
+          <p class="footer-col-label">Company</p>
+          <a href="#">About</a>
+          <a href="#">Stories</a>
+          <a href="#">Contact</a>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-bottom-inner">
+        <p class="footer-copy">© 2026 Alpenweg. All rights reserved.</p>
+        <nav class="footer-legal" aria-label="Legal links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="#">Accessibility</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile navigation toggle
+    const toggle = document.getElementById('nav-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    toggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!toggle.contains(e.target) && !navLinks.contains(e.target)) {
+        navLinks.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  </script>
+
+</body>
+</html>
